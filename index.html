@@ -508,18 +508,17 @@
         : '—';
 
       /*
-        Budget mengambil nominal dolar pertama pada judul campaign.
-        Contoh:
-        (1281) $1000 REV...
-        (7037) BC $4.5 $1000...
+        Budget hanya mengambil nominal di atas $100 pada judul campaign.
+        Nominal kecil seperti BC $4.50 atau $5.00 bukan budget.
+        Contoh: (7037) BC $4.5 $1000... → budget $1000.
       */
       const moneyMatches = [
         ...first.matchAll(/\$\s*([\d,.]+)/g)
       ];
 
-      const budget = moneyMatches.length
-        ? num(moneyMatches[0][1])
-        : null;
+      const budget = moneyMatches
+        .map(match => num(match[1]))
+        .find(value => value !== null && value > 100) ?? null;
 
       const spendMaxText = valueOf(block,'SPEND MAX');
       const statusText = [
